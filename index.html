@@ -172,7 +172,7 @@ const anh=k=>lay('a_'+k,async()=>DL.web?tai('a_'+k):new Blob([layB64('a_'+k)],{t
 async function giaiNen(i,n){const b=DL.web?new Uint8Array(await(await tai(i)).arrayBuffer()):layB64(i);let r=null;try{r=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());if(r.length!=n)r=null}catch(e){}return r||bung(b,n)}
 // khối 3D của từng tầng: KH[tên]; điểm bước nào thuộc khối nào ghi ở DL.khoi[tên].nut
 const KH={},khoiCua={};for(const k in DL.khoi||{})for(const n in DL.khoi[k].nut)khoiCua[n]=k;
-const NHO=DT||RAM<=4,layKhoi=t=>{const c=DL.khoi[t],n=NHO&&c.dt,d=n?{...c,...c.dt}:c,i='k_'+t+(n?'_dt':'');return lay(i,()=>giaiNen(i,d.nv*10+d.nf*3)).then(b=>[d,b])};
+/* Safari vẽ khối nhiều đỉnh chậm hơn Chrome nên cũng dùng khối nhẹ */const SF=/AppleWebKit/.test(navigator.userAgent)&&!/Chrom/.test(navigator.userAgent),NHO=DT||SF||RAM<=4,layKhoi=t=>{const c=DL.khoi[t],n=NHO&&c.dt,d=n?{...c,...c.dt}:c,i='k_'+t+(n?'_dt':'');return lay(i,()=>giaiNen(i,d.nv*10+d.nf*3)).then(b=>[d,b])};
 async function napKhoi(t){if(!t||KH[t])return;const m=doiMay,[d,b]=await layKhoi(t);if(m==doiMay&&!mat&&!KH[t]){KH[t]=moKhoi(d,b);if(nay)nong(nay)}}
 // vẽ thử một khung không đưa lên màn hình: để bước đầu tiên không bị khựng
 function nong(e){const K=KH[khoiCua[e.k.split('.')[0]]];if(!K||!coSauK(e))return;K.loc=null;veKhoi(K,khungKhoi(Wf,Hf).f,Wf,Hf,e.g,truc(),tk(),e,e,.5,e.mo);raMan(W,H);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);quad(e,.5);gl.disable(gl.BLEND);quad(e,1);gl.finish()}
